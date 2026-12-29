@@ -1,6 +1,6 @@
 {
   "name": "veris-mcp",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "mcpName": "io.github.jakeyoung1/veris",
   "description": "Provenance-first web access for AI agents. Clean content plus verifiable source metadata in one call.",
   "type": "module",
@@ -48,6 +48,7 @@
     "jsdom": "^24.1.3",
     "nodemailer": "^9.0.5",
     "turndown": "^7.2.0",
+    "undici": "^6.29.2",
     "zod": "^3.23.8"
   },
   "devDependencies": {

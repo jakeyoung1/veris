@@ -9,6 +9,7 @@ import { Readability } from "@mozilla/readability";
 import TurndownService from "turndown";
 import type { Provenance, ReadResult } from "./types.js";
 import { detectLicense } from "./policy.js";
+import { safeFetch } from "./safe-fetch.js";
 
 // Polite bot UA first (good web citizen); fall back to a browser UA only when a
 // site hard-blocks the bot. Cuts easy 403s without lying by default.
@@ -195,15 +196,11 @@ function reqHeaders(ua: string): Record<string, string> {
   };
 }
 
-async function fetchOnce(url: string, ua: string): Promise<Response> {
+async function fetchOnce(url: string, ua: string): ReturnType<typeof safeFetch> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    return await fetch(url, {
-      headers: reqHeaders(ua),
-      redirect: "follow",
-      signal: ctrl.signal,
-    });
+    return await safeFetch(url, { headers: reqHeaders(ua), signal: ctrl.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -217,8 +214,8 @@ function toFetchError(e: unknown, url: string): Error {
 }
 
 // Polite UA first; retry once with a browser UA if the site blocks the bot.
-async function fetchPage(url: string): Promise<Response> {
-  let res: Response;
+async function fetchPage(url: string): ReturnType<typeof safeFetch> {
+  let res: Awaited<ReturnType<typeof safeFetch>>;
   try {
     res = await fetchOnce(url, POLITE_UA);
   } catch (e) {

@@ -3,12 +3,14 @@
 // gate can evolve independently.
 
 import { readUrl } from "./read.js";
+import { assertPublicUrl } from "./safe-fetch.js";
 import { recordLedger, type CacheStore } from "./cache.js";
 import { preflight, requiresPayment, formatPriceHint, type RslTerms } from "./policy.js";
 import { recordPaymentIntent } from "./settlement.js";
 import type { LicenseInfo, ReadResult } from "./types.js";
 
 // Every content read goes through gatedRead(). Order:
+//   0. refuse non-http(s) and private targets (throws BlockedTargetError)
 //   1. robots.txt + robots-declared RSL (preflight) — before any content fetch
 //   2. cache or fetch
 //   3. page-level checks on what came back (redirect target's robots, page RSL)
@@ -111,6 +113,9 @@ export function createGate(cache: CacheStore, readTtlMs = READ_TTL_MS) {
     tool: string,
     opts: { fresh?: boolean } = {},
   ): Promise<GateOutcome> {
+    // Up front for a clear error before robots.txt. Names that resolve to private
+    // addresses are caught later, when safeFetch connects.
+    assertPublicUrl(url);
     const pf = await preflight(url);
     const preLicense: LicenseInfo = {
       robotsAllowed: pf.robots.allowed,

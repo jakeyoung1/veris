@@ -11,7 +11,7 @@ import { addWatch, removeWatch, listWatches, checkWatches } from "./watch.js";
 import { passesFilter, formLabel } from "./materiality.js";
 import type { SearchResponse } from "./types.js";
 
-export const VERSION = "0.3.1";
+export const VERSION = "0.3.2";
 
 const cache = new FileCacheStore();
 const READ_TTL = 24 * 60 * 60 * 1000; // 24h
