@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const dir = mkdtempSync(join(tmpdir(), "veris-watch-"));
+process.env.VERIS_ALLOW_PRIVATE = "1"; // the test site is on 127.0.0.1
 process.env.VERIS_LEDGER_FILE = join(dir, "ledger.jsonl");
 process.env.VERIS_WATCH_FILE = join(dir, "watches.json");
 const { FileCacheStore, listLedger } = await import("../dist/cache.js");

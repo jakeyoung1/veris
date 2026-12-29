@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const dir = mkdtempSync(join(tmpdir(), "veris-gate-"));
+process.env.VERIS_ALLOW_PRIVATE = "1"; // the test site is on 127.0.0.1
 process.env.VERIS_LEDGER_FILE = join(dir, "ledger.jsonl");
 const { FileCacheStore, listLedger, verifyLedger } = await import("../dist/cache.js");
 const { createGate } = await import("../dist/gate.js");

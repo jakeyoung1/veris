@@ -9,6 +9,7 @@
 // settlement.ts and records into the ledger (cache.ts).
 
 import { JSDOM } from "jsdom";
+import { safeFetch } from "./safe-fetch.js";
 import type { LicenseInfo, PriceDeclaration } from "./types.js";
 
 // Token we match in robots.txt groups. read.ts sends "VerisBot/0.1 (...)".
@@ -133,13 +134,18 @@ export function robotsAllows(
   return { allowed: best.allow, rule: best.line };
 }
 
-async function timedFetch(url: string, accept: string, ua = ROBOTS_UA): Promise<Response> {
+// Guarded like page reads: RSL URLs come from the page or robots.txt, so a public
+// site could otherwise point us at an internal address.
+async function timedFetch(
+  url: string,
+  accept: string,
+  ua = ROBOTS_UA,
+): ReturnType<typeof safeFetch> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), POLICY_TIMEOUT_MS);
   try {
-    return await fetch(url, {
+    return await safeFetch(url, {
       headers: { "User-Agent": ua, Accept: accept },
-      redirect: "follow",
       signal: ctrl.signal,
     });
   } finally {

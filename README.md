@@ -171,6 +171,14 @@ VERIS_HTTP_HOST=0.0.0.0 npx -y veris-mcp http    # expose it (put TLS in front)
 | `VERIS_API_KEYS` | Comma-separated keys. If set, `/mcp` requires `Authorization: Bearer <key>` (or `x-api-key`). Unset = open. |
 | `VERIS_RATE_LIMIT` | Requests/min/IP (default `60`) |
 
+### Private addresses are blocked
+
+veris only fetches public `http` and `https` addresses. Loopback, private, link-local, cloud metadata and other reserved ranges are refused with a clear error and no request is sent. This covers page reads, watches, robots.txt and RSL license files, and every redirect hop (10 at most). DNS answers are checked inside the socket's own lookup, so the address checked is the address connected to and DNS rebinding has no gap to use.
+
+Set `VERIS_ALLOW_PRIVATE=1` to read local pages during development. Leave it unset on any server other people or untrusted agents can reach.
+
+Not covered: a public site that proxies to private hosts on its own side, and networks that route a public address to something internal. If you expose veris over HTTP, set `VERIS_API_KEYS` and restrict its outbound network as well.
+
 Self-hosting is free, forever. `VERIS_API_KEYS` exists so a hosted instance can be metered.
 
 ### Docker
